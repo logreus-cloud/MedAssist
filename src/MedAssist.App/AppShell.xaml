@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell
+    x:Class="MedAssist.App.AppShell"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:views="clr-namespace:MedAssist.App.Views"
+    Title="MedAssist Demo">
+
+    <TabBar>
+        <ShellContent
+            Title="Рецепт"
+            ContentTemplate="{DataTemplate views:PrescriptionPage}"
+            Route="PrescriptionPage" />
+        <ShellContent
+            Title="Анализы"
+            ContentTemplate="{DataTemplate views:LabsPage}"
+            Route="LabsPage" />
+        <ShellContent
+            Title="Медкнижка"
+            ContentTemplate="{DataTemplate views:MedBookPage}"
+            Route="MedBookPage" />
+        <ShellContent
+            Title="Карта"
+            ContentTemplate="{DataTemplate views:ClinicsMapPage}"
+            Route="ClinicsMapPage" />
+        <ShellContent
+            Title="О программе"
+            ContentTemplate="{DataTemplate views:AboutPage}"
+            Route="AboutPage" />
+    </TabBar>
+
+</Shell>

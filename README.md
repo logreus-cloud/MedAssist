@@ -15,7 +15,7 @@
 
 | Слой | Технология |
 |---|---|
-| UI | .NET 8 + MAUI (Android/Windows) |
+| UI | .NET 10 MAUI (Android/Windows); библиотеки на .NET 8 |
 | Компьютерное зрение | OpenCvSharp4 |
 | Распознавание текста | Tesseract (печатный текст) + ONNX Runtime (рукописный, TrOCR) |
 | Хранилище | SQLite + sqlite-net, шифрование SQLCipher |
@@ -30,7 +30,7 @@ MedAssist.sln
 ├─ src/MedAssist.Core     модели, парсер рецептов, расписание, экспорт .ics
 ├─ src/MedAssist.Vision   OpenCvSharp: предобработка, выравнивание, сегментация
 ├─ src/MedAssist.Data     SQLite + SQLCipher (пока пусто)
-├─ src/MedAssist.App      MAUI, Views/ViewModels (ещё не создан, см. ниже)
+├─ src/MedAssist.App      MAUI: дисклеймер, экран рецепта, вкладки, «О программе»
 └─ tests/MedAssist.Tests  xUnit: парсер, расписание, .ics, предобработка
 ```
 
@@ -58,19 +58,25 @@ dotnet build
 dotnet test
 ```
 
-Нужен .NET 8 SDK. Для UI нужен ещё workload MAUI:
+Библиотекам и тестам хватает .NET 8 SDK. Приложению нужен .NET 10 SDK и workload MAUI (MAUI 8 уже не поддерживается):
 
 ```bash
 dotnet workload install maui
-dotnet new maui -n MedAssist.App -o src/MedAssist.App
-dotnet sln add src/MedAssist.App
+dotnet build src/MedAssist.App -f net10.0-windows10.0.19041.0
+dotnet build src/MedAssist.App -f net10.0-android -p:JavaSdkDirectory=<путь к JDK 17+> -p:AndroidSdkDirectory=<путь к Android SDK>
 ```
+
+Android: минимум 7.0 (API 24), этого требует ONNX Runtime. Если не хватает платформы Android, её ставит `dotnet build src/MedAssist.App -t:InstallAndroidDependencies -f net10.0-android`.
+
+## Приложение
+
+- Дисклеймер при первом запуске (модальное окно, без него дальше не пройти) и на экране «О программе».
+- Экран рецепта: Demo mode с синтетическим рецептом, правка строк с разбором на лету, неполные строки подсвечены, расписание строится только когда все строки распознаны, экспорт в .ics.
+- Вкладки «Анализы», «Медкнижка», «Карта» пока заглушки с описанием будущих функций.
 
 ## План
 
-- [ ] MAUI-приложение: экран дисклеймера при первом запуске, «О программе», Demo mode с готовыми примерами
 - [ ] OCR: Tesseract для печатного текста, TrOCR через ONNX Runtime для рукописного
-- [ ] Экран подтверждения распознанного рецепта
 - [ ] Локальные напоминания (Plugin.LocalNotification)
 - [ ] Расшифровка анализов: референсы с учётом пола и возраста, объяснения показателей, графики динамики
 - [ ] Медкнижка: профиль, хронология, вложения, профили членов семьи

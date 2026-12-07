@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MedAssist.App.Views.PrescriptionPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:MedAssist.App.ViewModels"
+    x:DataType="vm:PrescriptionViewModel"
+    Title="Рецепт">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="16"
+            Spacing="10">
+
+            <Border
+                Padding="12"
+                Stroke="{AppThemeBinding Light=#C5D9F8, Dark=#35517A}"
+                BackgroundColor="{AppThemeBinding Light=#EEF4FF, Dark=#1B2838}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+                <Label
+                    Text="Проверьте распознанные строки и исправьте ошибки. Расписание строится только после подтверждения."
+                    FontSize="13" />
+            </Border>
+
+            <Grid
+                ColumnDefinitions="*,*"
+                RowDefinitions="Auto,Auto"
+                ColumnSpacing="8"
+                RowSpacing="8">
+                <Button
+                    Grid.Row="0"
+                    Grid.ColumnSpan="2"
+                    Text="Demo mode: пример рецепта"
+                    Command="{Binding LoadDemoCommand}" />
+                <Button
+                    Grid.Row="1"
+                    Grid.Column="0"
+                    Text="Сфотографировать рецепт"
+                    FontSize="13"
+                    Command="{Binding CapturePhotoCommand}" />
+                <Button
+                    Grid.Row="1"
+                    Grid.Column="1"
+                    Text="Добавить строку"
+                    FontSize="13"
+                    Command="{Binding AddLineCommand}" />
+            </Grid>
+
+            <VerticalStackLayout Spacing="0">
+                <Label
+                    Text="Добавьте строку или загрузите пример рецепта."
+                    IsVisible="{Binding HasNoLines}"
+                    FontSize="13"
+                    Padding="0,8"
+                    TextColor="{AppThemeBinding Light=#666666, Dark=#AAAAAA}"
+                    HorizontalTextAlignment="Center" />
+                <VerticalStackLayout
+                    Spacing="8"
+                    IsVisible="{Binding HasLines}"
+                    BindableLayout.ItemsSource="{Binding Lines}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:PrescriptionLineItem">
+                            <Border
+                                Padding="10"
+                                Stroke="#ED6C02"
+                                StrokeThickness="2"
+                                BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#242424}">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="10" />
+                                </Border.StrokeShape>
+                                <Border.Triggers>
+                                    <DataTrigger
+                                        TargetType="Border"
+                                        Binding="{Binding IsComplete}"
+                                        Value="True">
+                                        <Setter Property="Stroke" Value="#2E7D32" />
+                                    </DataTrigger>
+                                </Border.Triggers>
+                                <VerticalStackLayout Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <Entry
+                                            Grid.Column="0"
+                                            Text="{Binding Text, Mode=TwoWay}"
+                                            Placeholder="Например: Амоксициллин 1 таб. 3 р/д после еды 7 дней" />
+                                        <Button
+                                            Grid.Column="1"
+                                            Text="✕"
+                                            WidthRequest="44"
+                                            SemanticProperties.Description="Удалить строку"
+                                            Command="{Binding RemoveCommand}" />
+                                    </Grid>
+                                    <Label
+                                        Text="{Binding Summary}"
+                                        IsVisible="{Binding IsComplete}"
+                                        FontSize="13"
+                                        TextColor="{AppThemeBinding Light=#2E7D32, Dark=#81C784}" />
+                                    <Label
+                                        Text="{Binding ProblemsText}"
+                                        IsVisible="{Binding HasProblems}"
+                                        FontSize="13"
+                                        TextColor="{AppThemeBinding Light=#C62828, Dark=#EF5350}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <Button
+                Text="Построить расписание"
+                Command="{Binding BuildScheduleCommand}" />
+
+            <VerticalStackLayout Spacing="0">
+                <Label
+                    Text="Расписание появится здесь после подтверждения всех строк."
+                    IsVisible="{Binding HasNoSchedule}"
+                    FontSize="13"
+                    Padding="0,8"
+                    TextColor="{AppThemeBinding Light=#666666, Dark=#AAAAAA}"
+                    HorizontalTextAlignment="Center" />
+                <VerticalStackLayout
+                    Spacing="8"
+                    IsVisible="{Binding HasSchedule}"
+                    BindableLayout.ItemsSource="{Binding ScheduleGroups}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:IntakeDayGroup">
+                            <VerticalStackLayout Spacing="4">
+                                <Label
+                                    Text="{Binding Header}"
+                                    FontSize="14"
+                                    FontAttributes="Bold"
+                                    Padding="6,8,6,4"
+                                    BackgroundColor="{AppThemeBinding Light=#F2F4F7, Dark=#2B2F36}" />
+                                <VerticalStackLayout
+                                    Spacing="2"
+                                    BindableLayout.ItemsSource="{Binding .}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:IntakeRow">
+                                            <Label
+                                                Text="{Binding DisplayLine}"
+                                                FontSize="14"
+                                                Padding="8,4" />
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <Button
+                Text="Экспорт в календарь (.ics)"
+                Command="{Binding ExportIcsCommand}" />
+
+            <Label
+                Text="{Binding DisclaimerText}"
+                FontSize="11"
+                TextColor="{AppThemeBinding Light=#666666, Dark=#AAAAAA}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

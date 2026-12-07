@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MedAssist.App.Views.AboutPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:MedAssist.App.ViewModels"
+    x:DataType="vm:AboutViewModel"
+    Title="О программе">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+            <Label
+                Text="{Binding AppTitle}"
+                FontSize="26"
+                FontAttributes="Bold" />
+            <Label
+                Text="{Binding VersionText}"
+                FontSize="15"
+                TextColor="{AppThemeBinding Light=#555555, Dark=#BBBBBB}" />
+
+            <Border
+                Padding="14"
+                Stroke="{AppThemeBinding Light=#D8D8D8, Dark=#3D3D3D}"
+                BackgroundColor="{AppThemeBinding Light=#F8F8F8, Dark=#242424}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+                <Label
+                    Text="{Binding DisclaimerText}"
+                    FontSize="14" />
+            </Border>
+
+            <Label
+                Text="{Binding TechStack}"
+                FontSize="13"
+                TextColor="{AppThemeBinding Light=#555555, Dark=#BBBBBB}" />
+
+            <Button
+                Text="Исходный код на GitHub"
+                Command="{Binding OpenGitHubCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

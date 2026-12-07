@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MedAssist.App.Views.DisclaimerPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:MedAssist.App.ViewModels"
+    x:DataType="vm:DisclaimerViewModel"
+    Title="MedAssist Demo"
+    Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="20" VerticalOptions="Center">
+            <Label
+                Text="MedAssist Demo"
+                FontSize="28"
+                FontAttributes="Bold"
+                HorizontalTextAlignment="Center" />
+
+            <Border
+                Padding="16"
+                Stroke="#ED6C02"
+                StrokeThickness="2"
+                BackgroundColor="{AppThemeBinding Light=#FFF8E1, Dark=#33260F}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+                <Label
+                    Text="{Binding DisclaimerText}"
+                    FontSize="18"
+                    FontAttributes="Bold" />
+            </Border>
+
+            <Label
+                Text="Используйте только синтетические рецепты и анализы. Данные хранятся только на устройстве."
+                FontSize="15"
+                TextColor="{AppThemeBinding Light=#444444, Dark=#CCCCCC}" />
+
+            <Button
+                Text="Понятно, продолжить"
+                Command="{Binding AcceptCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
