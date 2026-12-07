@@ -66,8 +66,10 @@
 
 	<ItemGroup>
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+		<PackageReference Include="Mapsui.Maui" Version="5.2.0" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+		<PackageReference Include="Plugin.LocalNotification" Version="14.2.0" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -76,4 +78,8 @@
 	  <ProjectReference Include="..\MedAssist.Data\MedAssist.Data.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<Using Include="MedAssist.Data.Repositories" />
+		<Using Include="Plugin.LocalNotification.Core.Models" />
+	</ItemGroup>
 </Project>

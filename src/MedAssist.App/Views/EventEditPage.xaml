@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MedAssist.App.Views.EventEditPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:MedAssist.App.ViewModels"
+    x:Name="Root"
+    x:DataType="vm:EventEditViewModel"
+    Title="{Binding PageTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="8">
+            <Label Text="Вид записи" />
+            <Picker
+                ItemsSource="{Binding Kinds}"
+                ItemDisplayBinding="{Binding Title, x:DataType=vm:EventKindOption}"
+                SelectedItem="{Binding SelectedKind}" />
+
+            <Label Text="Дата и время" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <DatePicker Date="{Binding Date}" Format="dd.MM.yyyy" />
+                <TimePicker Grid.Column="1" Time="{Binding Time}" Format="HH:mm" />
+            </Grid>
+
+            <Label Text="Заголовок" />
+            <Entry Text="{Binding Title}" MaxLength="120" Placeholder="Например, приём терапевта" />
+
+            <Label Text="Детали" />
+            <Editor Text="{Binding Details}" AutoSize="TextChanges" MaxLength="4000" MinimumHeightRequest="80" />
+
+            <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                <Label Text="Вложения" FontAttributes="Bold" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="Добавить файл" Command="{Binding AddFileCommand}" />
+            </Grid>
+            <Label
+                Text="Фото и PDF до 20 МБ. Хранятся только на этом устройстве."
+                FontSize="12"
+                TextColor="{AppThemeBinding Light=#666666, Dark=#9c9c9c}" />
+
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Attachments}" Spacing="6">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AttachmentItem">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                            <VerticalStackLayout VerticalOptions="Center">
+                                <Label Text="{Binding FileName}" LineBreakMode="MiddleTruncation" />
+                                <Label Text="{Binding SizeText}" FontSize="12" TextColor="#9c9c9c" />
+                            </VerticalStackLayout>
+                            <Button
+                                Grid.Column="1"
+                                Text="Открыть"
+                                FontSize="12"
+                                Command="{Binding BindingContext.OpenFileCommand, Source={x:Reference Root}, x:DataType=ContentPage}"
+                                CommandParameter="{Binding .}" />
+                            <Button
+                                Grid.Column="2"
+                                Text="Удалить"
+                                FontSize="12"
+                                Command="{Binding BindingContext.RemoveFileCommand, Source={x:Reference Root}, x:DataType=ContentPage}"
+                                CommandParameter="{Binding .}" />
+                        </Grid>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Label Text="{Binding Error}" TextColor="#dc3c3d" />
+            <Button Text="Сохранить" Command="{Binding SaveCommand}" />
+            <Button
+                Text="Удалить запись"
+                Command="{Binding DeleteCommand}"
+                IsVisible="{Binding CanDelete}"
+                BackgroundColor="#dc3c3d"
+                TextColor="White" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -3,29 +3,92 @@
     x:Class="MedAssist.App.Views.MedBookPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:MedAssist.App.Controls"
+    xmlns:vm="clr-namespace:MedAssist.App.ViewModels"
+    x:Name="Root"
+    x:DataType="vm:MedBookViewModel"
     Title="Медкнижка">
 
+    <ContentPage.Resources>
+        <Style x:Key="Caption" TargetType="Label">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#666666, Dark=#9c9c9c}" />
+        </Style>
+    </ContentPage.Resources>
+
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="12">
+        <VerticalStackLayout Padding="16" Spacing="10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <controls:MemberSelector />
+                <Button Grid.Column="1" Text="+ Член семьи" Command="{Binding AddMemberCommand}" VerticalOptions="Start" />
+            </Grid>
+
+            <Border Padding="14" Stroke="{AppThemeBinding Light=#D0D0D0, Dark=#383838}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout>
+                            <Label Text="{Binding Name}" FontSize="20" FontAttributes="Bold" />
+                            <Label Text="{Binding AgeText}" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="Изменить" Command="{Binding EditProfileCommand}" VerticalOptions="Start" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
+                        <Label Text="Пол" Style="{StaticResource Caption}" />
+                        <Label Grid.Column="1" Text="{Binding SexText}" />
+                        <Label Grid.Row="1" Text="Группа крови" Style="{StaticResource Caption}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding BloodGroupText}" />
+                        <Label Grid.Row="2" Text="Аллергии" Style="{StaticResource Caption}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding Allergies}" />
+                        <Label Grid.Row="3" Text="Хронические" Style="{StaticResource Caption}" />
+                        <Label Grid.Row="3" Grid.Column="1" Text="{Binding ChronicConditions}" />
+                        <Label Grid.Row="4" Text="Прививки" Style="{StaticResource Caption}" />
+                        <Label Grid.Row="4" Grid.Column="1" Text="{Binding Vaccinations}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Grid ColumnDefinitions="*,Auto" Margin="0,8,0,0">
+                <Label Text="Хронология" FontSize="17" FontAttributes="Bold" VerticalOptions="Center" />
+                <Button Grid.Column="1" Text="Добавить запись" Command="{Binding AddEventCommand}" />
+            </Grid>
+
             <Label
-                Text="Медкнижка"
-                FontSize="24"
-                FontAttributes="Bold" />
-            <Label
-                Text="В разработке"
-                FontSize="13"
-                FontAttributes="Bold"
-                TextColor="{AppThemeBinding Light=#ED6C02, Dark=#FFA726}" />
-            <Label
-                Text="Что здесь будет:"
-                FontSize="16"
-                FontAttributes="Bold"
-                Margin="0,8,0,0" />
-            <VerticalStackLayout Spacing="8">
-                <Label Text="• Профиль пациента с основными параметрами и аллергиями" />
-                <Label Text="• Хронология визитов, назначений и приёмов препаратов" />
-                <Label Text="• Локальное хранение вложений: рецепты, выписки, PDF" />
-                <Label Text="• Профили членов семьи на одном устройстве" />
+                IsVisible="{Binding IsTimelineEmpty}"
+                Text="Записей пока нет. Рецепты и анализы попадают сюда автоматически."
+                Style="{StaticResource Caption}" />
+
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Timeline}" Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TimelineRow">
+                        <Border Padding="12,10" Stroke="{AppThemeBinding Light=#D0D0D0, Dark=#383838}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding BindingContext.OpenEventCommand, Source={x:Reference Root}, x:DataType=ContentPage}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="4">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Border Padding="8,2" StrokeThickness="0" BackgroundColor="{AppThemeBinding Light=#E6EEF9, Dark=#22324A}">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8" />
+                                        </Border.StrokeShape>
+                                        <Label Text="{Binding KindText}" FontSize="12" />
+                                    </Border>
+                                    <Label Text="{Binding DateText}" Style="{StaticResource Caption}" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                                <Label Text="{Binding Title}" FontAttributes="Bold" />
+                                <Label Text="{Binding Preview}" FontSize="13" IsVisible="{Binding HasPreview}" />
+                                <Label Text="{Binding AttachmentsText}" Style="{StaticResource Caption}" IsVisible="{Binding HasAttachments}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>

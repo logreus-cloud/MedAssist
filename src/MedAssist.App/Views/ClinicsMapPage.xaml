@@ -3,30 +3,105 @@
     x:Class="MedAssist.App.Views.ClinicsMapPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:MedAssist.App.ViewModels"
+    x:Name="Root"
+    x:DataType="vm:ClinicsMapViewModel"
     Title="Карта">
 
-    <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="12">
-            <Label
-                Text="Карта клиник"
-                FontSize="24"
-                FontAttributes="Bold" />
-            <Label
-                Text="В разработке"
-                FontSize="13"
-                FontAttributes="Bold"
-                TextColor="{AppThemeBinding Light=#ED6C02, Dark=#FFA726}" />
-            <Label
-                Text="Что здесь будет:"
-                FontSize="16"
-                FontAttributes="Bold"
-                Margin="0,8,0,0" />
-            <VerticalStackLayout Spacing="8">
-                <Label Text="• Поиск медучреждений через Overpass (amenity=clinic|hospital|doctors)" />
-                <Label Text="• Фильтр по специальности и типу учреждения" />
-                <Label Text="• Построение маршрута во внешнем приложении-навигаторе" />
-                <Label Text="• Офлайн-кэш ближайших клиник" />
-            </VerticalStackLayout>
+    <Grid RowDefinitions="Auto,0.45*,Auto,0.55*">
+        <FlexLayout Wrap="Wrap" AlignItems="Center" Padding="12,8" JustifyContent="Start">
+            <Picker
+                Title="Радиус, км"
+                ItemsSource="{Binding Radii}"
+                SelectedItem="{Binding SelectedRadius}"
+                WidthRequest="90"
+                Margin="0,0,8,4" />
+            <Picker
+                Title="Тип"
+                ItemsSource="{Binding KindOptions}"
+                ItemDisplayBinding="{Binding Title, x:DataType=vm:KindOption}"
+                SelectedItem="{Binding SelectedKind}"
+                WidthRequest="170"
+                Margin="0,0,8,4" />
+            <Picker
+                Title="Специальность"
+                ItemsSource="{Binding SpecialityOptions}"
+                SelectedItem="{Binding SelectedSpeciality}"
+                WidthRequest="170"
+                Margin="0,0,8,4" />
+            <Button Text="Моё местоположение" Command="{Binding MyLocationCommand}" Margin="0,0,8,4" />
+            <Button Text="Искать здесь" Clicked="OnSearchHereClicked" Margin="0,0,8,4" />
+        </FlexLayout>
+
+        <ContentView x:Name="MapHost" Grid.Row="1" />
+
+        <VerticalStackLayout Grid.Row="2" Padding="12,6" Spacing="2">
+            <Label Text="© участники OpenStreetMap" FontSize="11" TextColor="#9c9c9c" />
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{Binding Status}" FontSize="13" />
+                <HorizontalStackLayout Grid.Column="1" Spacing="6">
+                    <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HeightRequest="18" WidthRequest="18" />
+                    <Label Text="{Binding CountText}" FontAttributes="Bold" FontSize="13" />
+                </HorizontalStackLayout>
+            </Grid>
         </VerticalStackLayout>
-    </ScrollView>
+
+        <ScrollView x:Name="ListScroll" Grid.Row="3">
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}" Padding="12,0,12,12" Spacing="8">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ClinicRow">
+                        <Border Padding="12,10">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="Stroke" Value="#338ced" />
+                                    <Setter Property="StrokeThickness" Value="2" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="False">
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light=#D0D0D0, Dark=#383838}" />
+                                    <Setter Property="StrokeThickness" Value="1" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding BindingContext.FocusCommand, Source={x:Reference Root}, x:DataType=ContentPage}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <VerticalStackLayout Spacing="3">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                    <Label Grid.Column="1" Text="{Binding DistanceText}" FontAttributes="Bold" />
+                                </Grid>
+                                <Label Text="{Binding KindText}" FontSize="12" TextColor="#9c9c9c" />
+                                <Label Text="{Binding Address}" FontSize="13" IsVisible="{Binding HasAddress}" />
+                                <Label Text="{Binding SpecialitiesText}" FontSize="13" IsVisible="{Binding HasSpecialities}" />
+                                <Label Text="{Binding Hours}" FontSize="12" IsVisible="{Binding HasHours}" />
+                                <HorizontalStackLayout Spacing="8" Margin="0,4,0,0">
+                                    <Button
+                                        Text="Маршрут"
+                                        FontSize="12"
+                                        Command="{Binding BindingContext.RouteCommand, Source={x:Reference Root}, x:DataType=ContentPage}"
+                                        CommandParameter="{Binding .}" />
+                                    <Button
+                                        Text="Позвонить"
+                                        FontSize="12"
+                                        IsVisible="{Binding HasPhone}"
+                                        Command="{Binding BindingContext.CallCommand, Source={x:Reference Root}, x:DataType=ContentPage}"
+                                        CommandParameter="{Binding .}" />
+                                    <Button
+                                        Text="Сайт"
+                                        FontSize="12"
+                                        IsVisible="{Binding HasWebsite}"
+                                        Command="{Binding BindingContext.WebsiteCommand, Source={x:Reference Root}, x:DataType=ContentPage}"
+                                        CommandParameter="{Binding .}" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
 </ContentPage>

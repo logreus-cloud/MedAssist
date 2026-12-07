@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MedAssist.App.Views.LabEntryPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:MedAssist.App.ViewModels"
+    x:DataType="vm:LabEntryViewModel"
+    Title="Новый анализ">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="12">
+            <Label Text="Показатель" />
+            <Picker
+                ItemsSource="{Binding Options}"
+                ItemDisplayBinding="{Binding Title, x:DataType=vm:IndicatorOption}"
+                SelectedItem="{Binding SelectedOption}" />
+
+            <Label Text="Значение" />
+            <Entry Text="{Binding ValueText}" Keyboard="Numeric" Placeholder="например, 135 или 5,4" />
+
+            <Label Text="Дата анализа" />
+            <DatePicker Date="{Binding Date}" MaximumDate="{Binding MaxDate}" Format="dd.MM.yyyy" />
+
+            <Label Text="{Binding Error}" TextColor="#dc3c3d" />
+
+            <Button Text="Сохранить" Command="{Binding SaveCommand}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -10,23 +10,27 @@
         <ShellContent
             Title="Рецепт"
             ContentTemplate="{DataTemplate views:PrescriptionPage}"
-            Route="PrescriptionPage" />
+            Route="prescription" />
         <ShellContent
             Title="Анализы"
             ContentTemplate="{DataTemplate views:LabsPage}"
-            Route="LabsPage" />
+            Route="labs" />
         <ShellContent
             Title="Медкнижка"
             ContentTemplate="{DataTemplate views:MedBookPage}"
-            Route="MedBookPage" />
+            Route="medbook" />
         <ShellContent
             Title="Карта"
             ContentTemplate="{DataTemplate views:ClinicsMapPage}"
-            Route="ClinicsMapPage" />
+            Route="map" />
+        <ShellContent
+            Title="Настройки"
+            ContentTemplate="{DataTemplate views:SettingsPage}"
+            Route="settings" />
         <ShellContent
             Title="О программе"
             ContentTemplate="{DataTemplate views:AboutPage}"
-            Route="AboutPage" />
+            Route="about" />
     </TabBar>
 
 </Shell>

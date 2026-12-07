@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MedAssist.Core.Models;
 using MedAssist.Core.Parsing;
+using MedAssist.Vision.Recognition;
 
 namespace MedAssist.App.ViewModels;
 
@@ -11,20 +12,36 @@ public sealed partial class PrescriptionLineItem : ObservableObject
     private readonly PrescriptionLineParser _parser;
     private readonly Action<PrescriptionLineItem>? _onRemove;
     private ParseResult _result = null!;
+    private readonly bool _isInitialized;
 
     public PrescriptionLineItem(
         PrescriptionLineParser parser,
         string initialText = "",
-        Action<PrescriptionLineItem>? onRemove = null)
+        Action<PrescriptionLineItem>? onRemove = null,
+        double? confidence = null,
+        bool isEditable = true)
     {
         ArgumentNullException.ThrowIfNull(parser);
         _parser = parser;
         _onRemove = onRemove;
+        Confidence = confidence;
+        IsLowConfidence = confidence is < RecognizedLine.LowConfidenceThreshold;
+        IsEditable = isEditable;
         Text = initialText ?? string.Empty;
+        _isInitialized = true;
     }
 
     [ObservableProperty]
     public partial string Text { get; set; }
+
+    public double? Confidence { get; }
+
+    [ObservableProperty]
+    public partial bool IsLowConfidence { get; set; }
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RemoveCommand))]
+    public partial bool IsEditable { get; set; }
 
     public ParseResult Result => _result;
 
@@ -45,6 +62,9 @@ public sealed partial class PrescriptionLineItem : ObservableObject
     partial void OnTextChanged(string value)
     {
         _result = _parser.Parse(value ?? string.Empty);
+        if (_isInitialized && IsLowConfidence)
+            IsLowConfidence = false;
+
         OnPropertyChanged(nameof(Result));
         OnPropertyChanged(nameof(Dose));
         OnPropertyChanged(nameof(IsComplete));
@@ -53,6 +73,8 @@ public sealed partial class PrescriptionLineItem : ObservableObject
         OnPropertyChanged(nameof(ProblemsText));
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanRemove))]
     private void Remove() => _onRemove?.Invoke(this);
+
+    private bool CanRemove() => IsEditable;
 }

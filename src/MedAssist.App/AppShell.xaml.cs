@@ -1,4 +1,4 @@
-﻿namespace MedAssist.App;
+namespace MedAssist.App;
 
 public partial class AppShell : Shell
 {
@@ -13,6 +13,11 @@ public partial class AppShell : Shell
 		// Поля до InitializeComponent: первая навигация (OnNavigated) может случиться внутри него.
 		_firstRunService = firstRunService;
 		_serviceProvider = serviceProvider;
+		Routing.RegisterRoute("labentry", typeof(Views.LabEntryPage));
+		Routing.RegisterRoute("labreview", typeof(Views.LabReviewPage));
+		Routing.RegisterRoute("labindicator", typeof(Views.LabIndicatorPage));
+		Routing.RegisterRoute("profileedit", typeof(Views.ProfileEditPage));
+		Routing.RegisterRoute("eventedit", typeof(Views.EventEditPage));
 		InitializeComponent();
 	}
 

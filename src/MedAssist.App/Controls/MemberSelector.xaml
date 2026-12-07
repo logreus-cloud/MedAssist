@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView
+    x:Class="MedAssist.App.Controls.MemberSelector"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <Border
+        Padding="10,6"
+        Stroke="{AppThemeBinding Light=#D0D7DE, Dark=#3D444D}"
+        BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#242424}">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="10" />
+        </Border.StrokeShape>
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <Label
+                Grid.Column="0"
+                Text="Член семьи"
+                FontSize="13"
+                FontAttributes="Bold"
+                VerticalOptions="Center" />
+            <Picker
+                x:Name="MemberPicker"
+                Grid.Column="1"
+                Title="Член семьи"
+                SelectedIndexChanged="OnSelectedIndexChanged" />
+        </Grid>
+    </Border>
+</ContentView>

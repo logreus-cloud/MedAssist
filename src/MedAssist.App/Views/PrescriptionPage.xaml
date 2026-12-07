@@ -3,6 +3,7 @@
     x:Class="MedAssist.App.Views.PrescriptionPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:MedAssist.App.Controls"
     xmlns:vm="clr-namespace:MedAssist.App.ViewModels"
     x:DataType="vm:PrescriptionViewModel"
     Title="Рецепт">
@@ -11,6 +12,8 @@
         <VerticalStackLayout
             Padding="16"
             Spacing="10">
+
+            <controls:MemberSelector />
 
             <Border
                 Padding="12"
@@ -24,29 +27,77 @@
                     FontSize="13" />
             </Border>
 
-            <Grid
-                ColumnDefinitions="*,*"
-                RowDefinitions="Auto,Auto"
-                ColumnSpacing="8"
-                RowSpacing="8">
+            <VerticalStackLayout Spacing="8">
                 <Button
-                    Grid.Row="0"
-                    Grid.ColumnSpan="2"
                     Text="Demo mode: пример рецепта"
                     Command="{Binding LoadDemoCommand}" />
+                <Grid ColumnDefinitions="Auto,*">
+                    <Button
+                        Grid.Column="0"
+                        Margin="0,0,8,0"
+                        Text="Сфотографировать"
+                        FontSize="13"
+                        IsVisible="{Binding CanCapture}"
+                        Command="{Binding CapturePhotoCommand}" />
+                    <Button
+                        Grid.Column="1"
+                        Text="Загрузить фото"
+                        FontSize="13"
+                        Command="{Binding PickPhotoCommand}" />
+                </Grid>
                 <Button
-                    Grid.Row="1"
-                    Grid.Column="0"
-                    Text="Сфотографировать рецепт"
-                    FontSize="13"
-                    Command="{Binding CapturePhotoCommand}" />
-                <Button
-                    Grid.Row="1"
-                    Grid.Column="1"
                     Text="Добавить строку"
                     FontSize="13"
                     Command="{Binding AddLineCommand}" />
-            </Grid>
+            </VerticalStackLayout>
+
+            <Border
+                Padding="10"
+                IsVisible="{Binding HasPreview}"
+                Stroke="{AppThemeBinding Light=#D0D7DE, Dark=#3D444D}"
+                BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#242424}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+                <VerticalStackLayout Spacing="6">
+                    <Image
+                        Source="{Binding PreviewImage}"
+                        HeightRequest="220"
+                        Aspect="AspectFit" />
+                    <Label
+                        Text="{Binding RecognizedModelLabel}"
+                        IsVisible="{Binding HasRecognizedModel}"
+                        FontSize="12"
+                        TextColor="{AppThemeBinding Light=#666666, Dark=#AAAAAA}"
+                        HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border
+                Padding="12"
+                IsVisible="{Binding IsRecognizing}"
+                Stroke="{AppThemeBinding Light=#C5D9F8, Dark=#35517A}"
+                BackgroundColor="{AppThemeBinding Light=#EEF4FF, Dark=#1B2838}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <ActivityIndicator
+                        Grid.Column="0"
+                        IsRunning="{Binding IsRecognizing}"
+                        VerticalOptions="Center" />
+                    <Label
+                        Grid.Column="1"
+                        Text="Распознаём рецепт…"
+                        FontSize="14"
+                        VerticalOptions="Center" />
+                    <Button
+                        Grid.Column="2"
+                        Text="Отменить"
+                        FontSize="13"
+                        Command="{Binding CancelRecognitionCommand}" />
+                </Grid>
+            </Border>
 
             <VerticalStackLayout Spacing="0">
                 <Label
@@ -82,6 +133,7 @@
                                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                         <Entry
                                             Grid.Column="0"
+                                            IsEnabled="{Binding IsEditable}"
                                             Text="{Binding Text, Mode=TwoWay}"
                                             Placeholder="Например: Амоксициллин 1 таб. 3 р/д после еды 7 дней" />
                                         <Button
@@ -91,6 +143,11 @@
                                             SemanticProperties.Description="Удалить строку"
                                             Command="{Binding RemoveCommand}" />
                                     </Grid>
+                                    <Label
+                                        Text="Низкая уверенность распознавания — проверьте строку"
+                                        IsVisible="{Binding IsLowConfidence}"
+                                        FontSize="12"
+                                        TextColor="{AppThemeBinding Light=#ED6C02, Dark=#FFB74D}" />
                                     <Label
                                         Text="{Binding Summary}"
                                         IsVisible="{Binding IsComplete}"
@@ -149,6 +206,27 @@
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </VerticalStackLayout>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout
+                Spacing="8"
+                IsVisible="{Binding HasSchedule}">
+                <Button
+                    Text="Сохранить в медкнижку"
+                    Command="{Binding SaveToMedBookCommand}" />
+                <Button
+                    Text="Включить напоминания"
+                    Command="{Binding EnableRemindersCommand}" />
+                <Label
+                    Text="{Binding SaveStatus}"
+                    IsVisible="{Binding HasSaveStatus}"
+                    FontSize="13"
+                    TextColor="{AppThemeBinding Light=#2E7D32, Dark=#81C784}" />
+                <Label
+                    Text="{Binding RemindersStatus}"
+                    IsVisible="{Binding HasRemindersStatus}"
+                    FontSize="13"
+                    TextColor="{AppThemeBinding Light=#2E7D32, Dark=#81C784}" />
             </VerticalStackLayout>
 
             <Button

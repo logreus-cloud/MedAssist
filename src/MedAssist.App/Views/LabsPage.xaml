@@ -3,29 +3,96 @@
     x:Class="MedAssist.App.Views.LabsPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:MedAssist.App.Controls"
+    xmlns:vm="clr-namespace:MedAssist.App.ViewModels"
+    x:Name="Root"
+    x:DataType="vm:LabsViewModel"
     Title="Анализы">
 
     <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="12">
+        <VerticalStackLayout Padding="16" Spacing="10">
+
+            <controls:MemberSelector />
+
+            <Border Padding="10" Stroke="{AppThemeBinding Light=#D0D0D0, Dark=#383838}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+                <Label Text="{Binding Disclaimer}" FontSize="12" TextColor="{AppThemeBinding Light=#666666, Dark=#9c9c9c}" />
+            </Border>
+
+            <Border
+                Padding="10"
+                IsVisible="{Binding ShowBirthDateBanner}"
+                Stroke="#fbb315">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+                <Label
+                    Text="Нормы показаны для взрослых. Укажите дату рождения и пол в медкнижке: от них зависят референсы."
+                    FontSize="13" />
+            </Border>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                <Button Grid.Column="0" Text="Добавить вручную" Command="{Binding AddManualCommand}" />
+                <Button Grid.Column="1" Text="Распознать бланк" Command="{Binding RecognizeCommand}" />
+            </Grid>
+
+            <HorizontalStackLayout Spacing="10" IsVisible="{Binding IsRecognizing}">
+                <ActivityIndicator IsRunning="{Binding IsRecognizing}" HeightRequest="24" WidthRequest="24" />
+                <Label Text="Распознаём бланк…" VerticalOptions="Center" />
+                <Button Text="Отменить" Command="{Binding CancelRecognitionCommand}" />
+            </HorizontalStackLayout>
+
             <Label
-                Text="Анализы"
-                FontSize="24"
-                FontAttributes="Bold" />
-            <Label
-                Text="В разработке"
-                FontSize="13"
-                FontAttributes="Bold"
-                TextColor="{AppThemeBinding Light=#ED6C02, Dark=#FFA726}" />
-            <Label
-                Text="Что здесь будет:"
-                FontSize="16"
-                FontAttributes="Bold"
-                Margin="0,8,0,0" />
-            <VerticalStackLayout Spacing="8">
-                <Label Text="• Загрузка бланков по фото, из PDF или ручной ввод показателей" />
-                <Label Text="• Референсные интервалы с учётом пола и возраста" />
-                <Label Text="• Понятные объяснения отклонений без постановки диагнозов" />
-                <Label Text="• Графики динамики показателей во времени" />
+                IsVisible="{Binding IsEmpty}"
+                Margin="0,24,0,0"
+                HorizontalTextAlignment="Center"
+                Text="Пока нет анализов. Добавьте вручную или распознайте бланк."
+                TextColor="{AppThemeBinding Light=#666666, Dark=#9c9c9c}" />
+
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Groups}" Spacing="14">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LabDateGroup">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="{Binding Title}" FontAttributes="Bold" FontSize="15" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding .}" Spacing="6">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LabRow">
+                                        <Border Padding="12,10" Stroke="{AppThemeBinding Light=#D0D0D0, Dark=#383838}">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="10" />
+                                            </Border.StrokeShape>
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer
+                                                    Command="{Binding BindingContext.OpenIndicatorCommand, Source={x:Reference Root}, x:DataType=ContentPage}"
+                                                    CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="2">
+                                                <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                                <Label Grid.Column="1" Text="{Binding ValueText}" FontAttributes="Bold" />
+                                                <HorizontalStackLayout Grid.Row="1" Spacing="6">
+                                                    <Ellipse
+                                                        WidthRequest="10"
+                                                        HeightRequest="10"
+                                                        VerticalOptions="Center"
+                                                        Fill="{Binding StatusColor}" />
+                                                    <Label Text="{Binding StatusText}" FontSize="13" />
+                                                </HorizontalStackLayout>
+                                                <Label
+                                                    Grid.Row="1"
+                                                    Grid.Column="1"
+                                                    Text="{Binding RangeText}"
+                                                    FontSize="12"
+                                                    TextColor="{AppThemeBinding Light=#666666, Dark=#9c9c9c}" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
             </VerticalStackLayout>
         </VerticalStackLayout>
     </ScrollView>

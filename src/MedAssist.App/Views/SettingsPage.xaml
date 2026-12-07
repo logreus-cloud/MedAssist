@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MedAssist.App.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:MedAssist.App.ViewModels"
+    x:DataType="vm:SettingsViewModel"
+    Title="Настройки">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="16"
+            Spacing="12">
+
+            <Label
+                Text="Распознавание рецепта"
+                FontSize="20"
+                FontAttributes="Bold" />
+
+            <Border
+                Padding="12"
+                Stroke="#ED6C02"
+                StrokeThickness="1.5"
+                BackgroundColor="{AppThemeBinding Light=#FFF4E5, Dark=#332410}">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+                <Label
+                    Text="Фото рецепта отправляется на сервер выбранного API. Используйте только синтетические рецепты, не фото реальных документов. Ключ хранится в защищённом хранилище устройства."
+                    FontSize="13" />
+            </Border>
+
+            <VerticalStackLayout Spacing="4">
+                <Label
+                    Text="Провайдер"
+                    FontSize="14"
+                    FontAttributes="Bold" />
+                <Picker
+                    Title="Выберите провайдера"
+                    ItemsSource="{Binding ProviderOptions}"
+                    SelectedIndex="{Binding SelectedProviderIndex, Mode=TwoWay}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label
+                    Text="Модель"
+                    FontSize="14"
+                    FontAttributes="Bold" />
+                <Entry
+                    Text="{Binding Model, Mode=TwoWay}"
+                    Placeholder="Имя модели" />
+                <ScrollView
+                    Orientation="Horizontal"
+                    IsVisible="{Binding HasModelPresets}">
+                    <HorizontalStackLayout
+                        Spacing="8"
+                        BindableLayout.ItemsSource="{Binding ModelPresetOptions}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PresetOption">
+                                <Button
+                                    Text="{Binding Title}"
+                                    FontSize="12"
+                                    Padding="10,6"
+                                    Command="{Binding SelectCommand}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                </ScrollView>
+                <Label
+                    Text="Введите имя модели с поддержкой изображений, например из документации провайдера"
+                    IsVisible="{Binding ShowOpenAiModelHint}"
+                    FontSize="12"
+                    TextColor="{AppThemeBinding Light=#666666, Dark=#AAAAAA}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label
+                    Text="Адрес API"
+                    FontSize="14"
+                    FontAttributes="Bold" />
+                <Entry
+                    Text="{Binding BaseUrl, Mode=TwoWay}"
+                    Placeholder="https://..."
+                    Keyboard="Url" />
+                <ScrollView Orientation="Horizontal">
+                    <HorizontalStackLayout
+                        Spacing="8"
+                        BindableLayout.ItemsSource="{Binding BaseUrlPresetOptions}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PresetOption">
+                                <Button
+                                    Text="{Binding Title}"
+                                    FontSize="12"
+                                    Padding="10,6"
+                                    Command="{Binding SelectCommand}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                </ScrollView>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="6">
+                <Label
+                    Text="API-ключ"
+                    FontSize="14"
+                    FontAttributes="Bold" />
+                <Entry
+                    Text="{Binding ApiKey, Mode=TwoWay}"
+                    IsPassword="{Binding IsApiKeyHidden}"
+                    Placeholder="{Binding ApiKeyPlaceholder}" />
+                <HorizontalStackLayout Spacing="6">
+                    <CheckBox
+                        IsChecked="{Binding IsApiKeyVisible, Mode=TwoWay}"
+                        VerticalOptions="Center" />
+                    <Label
+                        Text="Показать"
+                        FontSize="13"
+                        VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ToggleApiKeyVisibilityCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout
+                Spacing="4"
+                IsVisible="{Binding HasValidationErrors}"
+                BindableLayout.ItemsSource="{Binding ValidationErrors}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <Label
+                            Text="{Binding .}"
+                            FontSize="13"
+                            TextColor="{AppThemeBinding Light=#C62828, Dark=#EF5350}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Button
+                Text="Сохранить"
+                Command="{Binding SaveCommand}" />
+
+            <Label
+                Text="{Binding StatusMessage}"
+                IsVisible="{Binding HasStatusMessage}"
+                FontSize="13"
+                TextColor="{AppThemeBinding Light=#2E7D32, Dark=#81C784}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

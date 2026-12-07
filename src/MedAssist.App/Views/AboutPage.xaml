@@ -35,6 +35,8 @@
                 FontSize="13"
                 TextColor="{AppThemeBinding Light=#555555, Dark=#BBBBBB}" />
 
+            <Label FontSize="13" Text="Данные. Медкнижка, анализы и вложения хранятся только на этом устройстве в зашифрованной базе. В сеть уходят: фото рецепта или бланка — на адрес модели распознавания из «Настроек»; координаты центра поиска — в Overpass API; запросы тайлов карты — на tile.openstreetmap.org (по ним видно, какой район вы смотрите)." />
+
             <Button
                 Text="Исходный код на GitHub"
                 Command="{Binding OpenGitHubCommand}" />

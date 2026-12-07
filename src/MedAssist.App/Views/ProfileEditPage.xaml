@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="MedAssist.App.Views.ProfileEditPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:MedAssist.App.ViewModels"
+    x:DataType="vm:ProfileEditViewModel"
+    Title="{Binding PageTitle}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="8">
+            <Label Text="Имя" />
+            <Entry Text="{Binding Name}" MaxLength="60" Placeholder="Например, Мама" />
+
+            <HorizontalStackLayout Spacing="8">
+                <CheckBox IsChecked="{Binding HasBirthDate}" />
+                <Label Text="Дата рождения указана" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <DatePicker
+                Date="{Binding BirthDate}"
+                MaximumDate="{Binding MaxDate}"
+                Format="dd.MM.yyyy"
+                IsVisible="{Binding HasBirthDate}" />
+
+            <Label Text="Пол" />
+            <Picker ItemsSource="{Binding Sexes}" SelectedItem="{Binding SelectedSex}" />
+
+            <Label Text="Группа крови" />
+            <Picker
+                ItemsSource="{Binding BloodGroups}"
+                ItemDisplayBinding="{Binding Title, x:DataType=vm:BloodGroupOption}"
+                SelectedItem="{Binding SelectedBloodGroup}" />
+
+            <Label Text="Аллергии" />
+            <Editor Text="{Binding Allergies}" AutoSize="TextChanges" MaxLength="2000" />
+            <Label Text="Хронические заболевания" />
+            <Editor Text="{Binding ChronicConditions}" AutoSize="TextChanges" MaxLength="2000" />
+            <Label Text="Прививки" />
+            <Editor Text="{Binding Vaccinations}" AutoSize="TextChanges" MaxLength="2000" />
+
+            <Label Text="{Binding Error}" TextColor="#dc3c3d" />
+            <Button Text="Сохранить" Command="{Binding SaveCommand}" />
+            <Button
+                Text="Удалить профиль"
+                Command="{Binding DeleteCommand}"
+                IsVisible="{Binding CanDelete}"
+                BackgroundColor="#dc3c3d"
+                TextColor="White" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
